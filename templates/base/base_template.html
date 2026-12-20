@@ -17,22 +17,8 @@
     }
   })();
   </script>
-  <script>
-  (function () {
-    try {
-      var seen = sessionStorage.getItem("splashSeen");
-      if (!seen) {
-        document.documentElement.classList.add("is-loading");
-      }
-    } catch (error) {
-      /* ignore */
-    }
-  })();
-  </script>
-
   <title>{% block meta_title %}{{ site.title }} | {{ site.role_title }}{% endblock %}</title>
   <meta name="description" content="{% block meta_description %}{{ site.default_description }}{% endblock %}">
-  <meta name="keywords" content="{{ site.keywords }}">
   <meta name="author" content="{{ site.full_name }}">
   <meta name="robots" content="{% block robots %}index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1{% endblock %}">
   <link rel="canonical" href="{% block canonical_url %}{{ site.canonical_url }}{% endblock %}">
@@ -75,73 +61,20 @@
 <div class="page-transition" id="page-transition" aria-hidden="true">
   <div class="page-transition-curtain"></div>
 </div>
-<div class="splash" id="splash" aria-hidden="true">
-  <div class="splash-slash" aria-hidden="true">
-    <span class="splash-slash-panel splash-slash-left"></span>
-    <span class="splash-slash-panel splash-slash-right"></span>
-  </div>
-  <div class="splash-content">
-    <span class="splash-mark">{{ site.initials }}</span>
-    <span class="splash-name">{{ site.full_name }}</span>
-  </div>
-</div>
-<script>
-(function () {
-  try {
-    if (!sessionStorage.getItem("splashSeen")) {
-      window.setTimeout(function () {
-        var splash = document.getElementById("splash");
-        if (splash) {
-          splash.classList.add("is-gone");
-          window.setTimeout(function () {
-            document.documentElement.classList.remove("is-loading");
-            window.setTimeout(function () {
-              if (splash && splash.parentNode) {
-                splash.parentNode.removeChild(splash);
-              }
-            }, 900);
-          }, 150);
-        } else {
-          document.documentElement.classList.remove("is-loading");
-        }
-        try {
-          sessionStorage.setItem("splashSeen", "1");
-        } catch (error) {}
-      }, 700);
-    } else {
-      document.documentElement.classList.remove("is-loading");
-      var splash = document.getElementById("splash");
-      if (splash && splash.parentNode) {
-        splash.parentNode.removeChild(splash);
-      }
-    }
-  } catch (error) {
-    document.documentElement.classList.remove("is-loading");
-    var splash = document.getElementById("splash");
-    if (splash && splash.parentNode) {
-      splash.parentNode.removeChild(splash);
-    }
-  }
-})();
-</script>
-
 {% block site_header %}
 <header class="site-header">
   <div class="container header-inner">
     <a class="brand" href="{% url 'portfolio:home' %}" aria-label="{{ site.full_name }} home">
-      {% comment %} <span class="brand-mark" aria-hidden="true">{{ site.initials }}</span> {% endcomment %}
-      <span class="brand-copy">
-        <strong>{{ site.short_name }}</strong>
-home-portrait      </span>
+      <img class="brand-image" src="{% static 'portfolio/images/hero-img.png' %}" alt="">
+      <span class="brand-copy"><strong>{{ site.short_name }}</strong></span>
     </a>
 
     <div class="header-right">
       <nav id="primary-nav" class="primary-nav" aria-label="Primary">
         <ul class="nav-links">
-          <li><a href="{% url 'portfolio:home' %}" {% if request.resolver_match.url_name == 'home' %}aria-current="page"{% endif %}>Home</a></li>
           <li><a href="{% url 'portfolio:projects' %}" {% if request.resolver_match.url_name == 'projects' or request.resolver_match.url_name == 'project_detail' %}aria-current="page"{% endif %}>Projects</a></li>
-          <li><a href="{% url 'portfolio:feed' %}" {% if request.resolver_match.url_name == 'feed' or request.resolver_match.url_name == 'feed_edit' %}aria-current="page"{% endif %}>Feed</a></li>
-          <li><a href="{% url 'portfolio:cv' %}" {% if request.resolver_match.url_name == 'cv' %}aria-current="page"{% endif %}>CV</a></li>
+          <li><a href="{% url 'portfolio:feed' %}" {% if request.resolver_match.url_name == 'feed' or request.resolver_match.url_name == 'feed_edit' %}aria-current="page"{% endif %}>My blog</a></li>
+          <li><a href="{% url 'portfolio:cv_download' %}" {% if request.resolver_match.url_name == 'cv' or request.resolver_match.url_name == 'cv_download' or request.resolver_match.url_name == 'cv_file' %}aria-current="page"{% endif %}>Download CV</a></li>
           {% if request.user.is_staff %}
           <li class="nav-mobile-only"><a href="{% url 'portfolio:custom_admin' %}">Dashboard</a></li>
           {% endif %}
@@ -183,34 +116,15 @@ home-portrait      </span>
 
 <div class="toast-region toast-region-{{ site.toast_position|default:'top' }}"
      id="toast-region"
-     x-data="toastRegion"
-     @toast.window="push($event.detail)"
      aria-live="polite"
-     aria-atomic="false">
-  <template x-for="toast in toasts" :key="toast.id">
-    <div class="toast" :class="'toast-' + toast.status"
-         role="status"
-         @mouseenter="pause(toast.id)"
-         @mouseleave="resume(toast.id)"
-         @focusin="pause(toast.id)"
-         @focusout="resume(toast.id)">
-      <span class="toast-mark" aria-hidden="true"></span>
-      <div class="toast-copy">
-        <strong class="toast-title" x-text="toast.title"></strong>
-        <p class="toast-detail" x-text="toast.detail"></p>
-      </div>
-      <button class="toast-close" type="button" @click="dismiss(toast.id)" aria-label="Dismiss notification">&times;</button>
-      <span class="toast-progress" aria-hidden="true"></span>
-    </div>
-  </template>
-</div>
+     aria-atomic="false"></div>
 
 <main id="main-content">
   {% block content %}{% endblock %}
 </main>
 
 {% block site_footer %}
-<footer class="site-footer">
+<footer class="site-footer"{% if request.resolver_match.url_name == 'home' %} id="home-footer"{% endif %}>
   <div class="container footer-top">
     <div class="footer-brand">
       <a class="brand" href="{% url 'portfolio:home' %}">
@@ -222,22 +136,23 @@ home-portrait      </span>
     </div>
     <nav class="footer-nav" aria-label="Footer">
       <div class="footer-nav-group">
-        <h2>Links</h2>
+        <h2>Explore</h2>
         <ul>
-          <li><a href="{% url 'portfolio:home' %}">Home</a></li>
           <li><a href="{% url 'portfolio:projects' %}">Projects</a></li>
           <li><a href="{% url 'portfolio:cv' %}">CV</a></li>
           <li><a href="{% url 'portfolio:feed' %}">Notes</a></li>
         </ul>
       </div>
-      <div class="footer-nav-group">
-        <h2>Connect</h2>
-        <ul>
-          {% if site.email %}<li><a href="mailto:{{ site.email }}">Email</a></li>{% endif %}
+      <div class="footer-nav-group footer-contact-group">
+        <h2>Contact</h2>
+        <div class="footer-social-list">
           {% for link in site.social_links %}
-          <li><a href="{{ link.url }}" {% if link.platform != 'email' %}target="_blank" rel="noopener"{% endif %}>{{ link.name }}</a></li>
+          <a class="footer-social-link" href="{{ link.url }}" {% if link.platform != 'email' %}target="_blank" rel="noopener noreferrer"{% endif %}>
+            {% include "partials/social_icon.html" with platform=link.platform %}
+            <span>{% if link.platform == "twitter" %}X{% else %}{{ link.label|default:link.platform }}{% endif %}</span>
+          </a>
           {% endfor %}
-        </ul>
+        </div>
       </div>
     </nav>
   </div>
@@ -259,55 +174,7 @@ home-portrait      </span>
 
 <script src="{% static 'portfolio/vendor/htmx.min.js' %}" defer></script>
 <script src="{% static 'portfolio/js/main.js' %}" defer></script>
-<script src="{% static 'portfolio/vendor/alpine.min.js' %}" defer></script>
 <script>
-(function () {
-  var curtain = document.getElementById("page-transition");
-  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (curtain && !reduced) {
-    document.documentElement.classList.add("page-enter");
-    window.setTimeout(function () {
-      document.documentElement.classList.remove("page-enter");
-    }, 520);
-    document.addEventListener("click", function (event) {
-      var link = event.target.closest("a[href]");
-      if (!link) return;
-      if (link.target && link.target !== "_self") return;
-      if (link.hasAttribute("data-no-transition")) return;
-      if (link.href.indexOf("mailto:") === 0 || link.href.indexOf("tel:") === 0) return;
-      if (link.href.indexOf("#") === 0) return;
-      try {
-        var url = new URL(link.href, window.location.origin);
-        if (url.origin !== window.location.origin) return;
-        if (url.pathname === window.location.pathname && url.hash) return;
-        event.preventDefault();
-        document.documentElement.classList.add("page-leave");
-        window.setTimeout(function () {
-          window.location.href = link.href;
-        }, 420);
-      } catch (error) {
-        return;
-      }
-    }, true);
-  }
-
-  var tilts = document.querySelectorAll('[data-tilt]');
-  tilts.forEach(function (el) {
-    el.addEventListener('mousemove', function (e) {
-      var rect = el.getBoundingClientRect();
-      var x = e.clientX - rect.left;
-      var y = e.clientY - rect.top;
-      var cx = rect.width / 2;
-      var cy = rect.height / 2;
-      var dx = (x - cx) / cx;
-      var dy = (y - cy) / cy;
-      el.style.transform = 'perspective(1100px) rotateX(' + (-dy * 4) + 'deg) rotateY(' + (dx * 4) + 'deg) translateZ(10px)';
-    });
-    el.addEventListener('mouseleave', function () {
-      el.style.transform = 'perspective(1100px) rotateX(0deg) rotateY(0deg) translateZ(0)';
-    });
-  });
-})();
 </script>
 {% block extra_body %}{% endblock %}
 </body>

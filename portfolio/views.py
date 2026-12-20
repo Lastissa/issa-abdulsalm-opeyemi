@@ -513,20 +513,12 @@ def custom_admin_dashboard(request):
     today = timezone.localdate()
     window_start = today - timedelta(days=settings.ANALYTICS_WINDOW_DAYS - 1)
 
-    today_views = (
-        PageView.objects.filter(date=today).aggregate(total=Sum("views"))["total"] or 0
-    )
-    window_views = (
-        PageView.objects.filter(date__gte=window_start).aggregate(
-            total=Sum("views")
-        )["total"]
-        or 0
-    )
+    today_views = PageView.objects.filter(date=today).aggregate(total=Sum("views"))["total"] or 0
+    window_views = PageView.objects.filter(date__gte=window_start).aggregate(total=Sum("views"))["total"]or 0
     total_views = PageView.objects.aggregate(total=Sum("views"))["total"] or 0
 
-    visitors_window = Visitor.objects.filter(
-        last_seen__gte=timezone.now() - timedelta(days=settings.ANALYTICS_WINDOW_DAYS)
-    ).count()
+    visitor_window_start = timezone.now() - timedelta(days=settings.ANALYTICS_WINDOW_DAYS)
+    visitors_window = Visitor.objects.filter(last_seen__gte=visitor_window_start).count()
     returning_visitors = Visitor.objects.filter(views__gt=1).count()
 
     chart_start = today - timedelta(days=13)

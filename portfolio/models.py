@@ -169,15 +169,12 @@ class SiteSettings(models.Model):
 
     full_name = models.CharField(max_length=120, default="Issa Opeyemi")
     short_name = models.CharField(max_length=80, default="Opeyemi")
-    initials = models.CharField(max_length=4, default="IA")
+    initials = models.CharField(max_length=4, default="O.")
     role_title = models.CharField(max_length=120, default="Backend Developer")
     location = models.CharField(max_length=120, default="Ilorin, Nigeria")
     city = models.CharField(max_length=80, default="Ilorin")
     country_code = models.CharField(max_length=2, default="NG")
-    tagline = models.CharField(
-        max_length=200,
-        default=(
-            "I build maintainable systems and the interfaces that make them usable."
+    tagline = models.CharField(max_length=200,default=("I build maintainable systems and the interfaces that make them usable."
         ),
     )
     availability = models.CharField(
@@ -200,14 +197,6 @@ class SiteSettings(models.Model):
             "Short updates on what I am building, learning, and shipping: Django, "
             "APIs, Flutter, Go, and the occasional hard-won lesson."
         )
-    )
-    keywords = models.CharField(
-        max_length=300,
-        default=(
-            "Django, Django REST Framework, PostgreSQL, Python, Flutter, Go, "
-            "Backend Developer"
-        ),
-        help_text="Comma-separated keywords for metadata.",
     )
 
     hero_eyebrow = models.CharField(max_length=120, default="Backend developer")
@@ -244,7 +233,7 @@ class SiteSettings(models.Model):
     )
     contact_body = models.TextField(
         default=(
-            "Email is the fastest way to reach me. I also answer on WhatsApp and "
+            "Whatsapp is the fastest way to reach me. I also answer on Email and "
             "LinkedIn."
         )
     )

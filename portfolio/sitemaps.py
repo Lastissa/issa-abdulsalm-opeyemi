@@ -11,17 +11,9 @@ class PortfolioSitemap(Sitemap):
     protocol = "https"
 
     def items(self):
-        latest_post = (
-            FeedPost.objects.filter(is_published=True)
-            .order_by("-updated_at")
-            .first()
-        )
+        latest_post = FeedPost.objects.filter(is_published=True).order_by("-updated_at").first()
         latest_cv = CVVersion.objects.filter(is_active=True).first()
-        latest_project = (
-            Project.objects.filter(is_published=True)
-            .order_by("-updated_at")
-            .first()
-        )
+        latest_project = Project.objects.filter(is_published=True).order_by("-updated_at").first()
 
         entries = [
             {

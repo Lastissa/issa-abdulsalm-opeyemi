@@ -8,7 +8,7 @@ from .models import CVVersion, FeedPost
 
 class LoginForm(AuthenticationForm):
     error_messages = {
-        "invalid_login": "That username and password did not match.",
+        "invalid_login": "Username and password do not match.",
         "inactive": "This account is inactive.",
     }
 

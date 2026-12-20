@@ -1,41 +1,14 @@
 /* Site interactions: theme, navigation, toasts, JSON forms, and HTMX glue. */
 (function () {
   "use strict";
-
   var root = document.documentElement;
   var toastTitles = {
-    success: "Done",
-    error: "Something went wrong",
+    success: "Success",
+    error: "Error Occured",
     warning: "Heads up",
     info: "Note",
     debug: "Debug",
   };
-
-  function hideSplash() {
-    var splash = document.getElementById("splash");
-    if (splash) {
-      splash.classList.add("is-hidden");
-    }
-    try {
-      window.sessionStorage.setItem("splashSeen", "1");
-    } catch (error) {
-      /* Storage can be disabled; the splash still closes. */
-    }
-
-    window.setTimeout(function () {
-      root.classList.remove("is-loading");
-      if (splash) {
-        splash.classList.add("is-gone");
-        splash.setAttribute("aria-hidden", "true");
-      }
-    }, 320);
-  }
-
-  if (document.readyState === "complete") {
-    hideSplash();
-  } else {
-    window.addEventListener("load", hideSplash, { once: true });
-  }
 
   function safeStorageGet(key) {
     try {
@@ -50,6 +23,7 @@
       window.localStorage.setItem(key, value);
     } catch (error) {
       /* Storage can be disabled; the toggle still works for this page. */
+      console.log("Unable to save %s to localStorage:", key, error);
     }
   }
 
@@ -63,6 +37,7 @@
   function syncThemeColor(theme) {
     document.querySelectorAll('meta[name="theme-color"]').forEach(function (meta) {
       var media = meta.getAttribute("media") || "";
+      // I learnt that -1 is same as not being there so the if below check to make sure light and dark exist
       if (
         (theme === "dark" && media.indexOf("dark") !== -1) ||
         (theme === "light" && media.indexOf("light") !== -1)
@@ -105,6 +80,100 @@
       })
     );
   };
+
+  var toastRegion = document.getElementById("toast-region");
+
+  function renderToast(payload) {
+    if (!payload || !payload.detail || !toastRegion) {
+      return;
+    }
+
+    var status = normalizeStatus(payload.status);
+    var toast = document.createElement("div");
+    toast.className = "toast toast-" + status;
+    toast.setAttribute("role", "status");
+
+    var mark = document.createElement("span");
+    mark.className = "toast-mark";
+    mark.setAttribute("aria-hidden", "true");
+
+    var copy = document.createElement("div");
+    copy.className = "toast-copy";
+
+    var titleElement = document.createElement("strong");
+    titleElement.className = "toast-title";
+    titleElement.textContent = payload.title || toastTitles[status];
+
+    var detailElement = document.createElement("p");
+    detailElement.className = "toast-detail";
+    detailElement.textContent = String(payload.detail);
+    copy.append(titleElement, detailElement);
+
+    var closeButton = document.createElement("button");
+    closeButton.className = "toast-close";
+    closeButton.type = "button";
+    closeButton.setAttribute("aria-label", "Dismiss notification");
+    closeButton.textContent = "×";
+
+    var progress = document.createElement("span");
+    progress.className = "toast-progress";
+    progress.setAttribute("aria-hidden", "true");
+
+    toast.append(mark, copy, closeButton, progress);
+    toastRegion.appendChild(toast);
+
+    var timer = null;
+    function dismiss() {
+      if (timer !== null) {
+        window.clearTimeout(timer);
+        timer = null;
+      }
+      toast.remove();
+    }
+    function scheduleDismiss(delay) {
+      if (timer === null) {
+        timer = window.setTimeout(dismiss, delay);
+      }
+    }
+
+    toast.addEventListener("mouseenter", function () {
+      if (timer !== null) {
+        window.clearTimeout(timer);
+        timer = null;
+      }
+    });
+    toast.addEventListener("mouseleave", function () {
+      scheduleDismiss(3200);
+    });
+    toast.addEventListener("focusin", function () {
+      if (timer !== null) {
+        window.clearTimeout(timer);
+        timer = null;
+      }
+    });
+    toast.addEventListener("focusout", function () {
+      scheduleDismiss(3200);
+    });
+    closeButton.addEventListener("click", dismiss);
+    scheduleDismiss(5600);
+  }
+
+  window.addEventListener("toast", function (event) {
+    renderToast(event.detail);
+  });
+
+  var toastSource = document.querySelector("[data-toast-source]");
+  if (toastSource) {
+    toastSource
+      .querySelectorAll("[data-toast-status]")
+      .forEach(function (message) {
+        window.showToast(
+          message.getAttribute("data-toast-status"),
+          message.getAttribute("data-toast-detail")
+        );
+      });
+    toastSource.remove();
+  }
 
   /* ---------- Theme ---------- */
 
@@ -165,14 +234,15 @@
     });
 
     primaryNav.addEventListener("click", function (event) {
-      if (event.target.tagName === "A") {
+      if (event.target.closest("a") || event.target === primaryNav) {
         closeNav();
       }
     });
 
     document.addEventListener("keydown", function (event) {
-      if (event.key === "Escape") {
+      if (event.key === "Escape" && primaryNav.classList.contains("is-open")) {
         closeNav();
+        navToggle.focus();
       }
     });
 
@@ -185,6 +255,124 @@
         closeNav();
       }
     });
+  }
+
+  /* ---------- Homepage social carousel ---------- */
+
+  var socialCarousel = document.querySelector("[data-social-carousel]");
+  if (socialCarousel) {
+    var socialTrack = socialCarousel.querySelector(".blueprint-social-track");
+    var socialItems = Array.prototype.slice.call(
+      socialCarousel.querySelectorAll(".blueprint-social-item")
+    );
+    var socialIndex = socialItems.findIndex(function (item) {
+      return item.classList.contains("is-active");
+    });
+    var socialTimer = null;
+    var reducedMotion = window.matchMedia
+      ? window.matchMedia("(prefers-reduced-motion: reduce)")
+      : null;
+
+    function arrangeSocialItems(animate) {
+      if (!socialTrack || !socialItems.length) {
+        return;
+      }
+      var middle = Math.floor(socialItems.length / 2);
+      var firstIndex = (socialIndex - middle + socialItems.length) % socialItems.length;
+      var orderedItems = [];
+      var oldPositions = new Map();
+      socialItems.forEach(function (item) {
+        if (animate) {
+          oldPositions.set(item, item.getBoundingClientRect().left);
+        }
+      });
+
+      for (var offset = 0; offset < socialItems.length; offset += 1) {
+        orderedItems.push(socialItems[(firstIndex + offset) % socialItems.length]);
+      }
+      orderedItems.forEach(function (item) {
+        item.style.transition = "none";
+        item.style.transform = "";
+        socialTrack.appendChild(item);
+        item.classList.toggle("is-active", item === socialItems[socialIndex]);
+      });
+
+      if (!animate) {
+        return;
+      }
+      orderedItems.forEach(function (item) {
+        var delta = oldPositions.get(item) - item.getBoundingClientRect().left;
+        if (delta) {
+          item.style.transform = "translateX(" + delta + "px)";
+        }
+      });
+      socialTrack.getBoundingClientRect();
+      window.requestAnimationFrame(function () {
+        orderedItems.forEach(function (item) {
+          item.style.transition = "";
+          item.style.transform = "";
+        });
+      });
+    }
+
+    function pauseSocialCarousel() {
+      if (socialTimer !== null) {
+        window.clearTimeout(socialTimer);
+        socialTimer = null;
+      }
+    }
+
+    function shouldPauseSocialCarousel() {
+      return (
+        (reducedMotion && reducedMotion.matches) ||
+        document.hidden ||
+        socialCarousel.matches(":hover") ||
+        socialCarousel.contains(document.activeElement)
+      );
+    }
+
+    function scheduleSocialCarousel() {
+      pauseSocialCarousel();
+      if (socialItems.length < 2 || shouldPauseSocialCarousel()) {
+        return;
+      }
+      socialTimer = window.setTimeout(advanceSocialCarousel, 1500);
+    }
+
+    function setActiveSocialItem(index) {
+      socialIndex = index;
+      arrangeSocialItems(true);
+    }
+
+    function advanceSocialCarousel() {
+      setActiveSocialItem((socialIndex + 1) % socialItems.length);
+      scheduleSocialCarousel();
+    }
+
+    socialCarousel.addEventListener("mouseenter", pauseSocialCarousel);
+    socialCarousel.addEventListener("mouseleave", scheduleSocialCarousel);
+    socialCarousel.addEventListener("focusin", function (event) {
+      var focusedItem = event.target.closest(".blueprint-social-item");
+      var focusedIndex = socialItems.indexOf(focusedItem);
+      pauseSocialCarousel();
+      if (focusedIndex !== -1 && focusedIndex !== socialIndex) {
+        setActiveSocialItem(focusedIndex);
+      }
+    });
+    socialCarousel.addEventListener("focusout", function (event) {
+      if (!socialCarousel.contains(event.relatedTarget)) {
+        scheduleSocialCarousel();
+      }
+    });
+    document.addEventListener("visibilitychange", function () {
+      if (document.hidden) {
+        pauseSocialCarousel();
+      } else {
+        scheduleSocialCarousel();
+      }
+    });
+    arrangeSocialItems(false);
+    scheduleSocialCarousel();
   }
 
   /* ---------- Dashboard sidebar ---------- */
@@ -207,23 +395,6 @@
   /* ---------- Delegated interactions (also work after HTMX swaps) ---------- */
 
   document.addEventListener("click", function (event) {
-    var passwordButton = event.target.closest("[data-password-toggle]");
-    if (passwordButton) {
-      var target = document.getElementById(
-        passwordButton.getAttribute("data-password-toggle")
-      );
-      if (target) {
-        var isPassword = target.getAttribute("type") === "password";
-        target.setAttribute("type", isPassword ? "text" : "password");
-        passwordButton.textContent = isPassword ? "Hide" : "Show";
-        passwordButton.setAttribute(
-          "aria-label",
-          isPassword ? "Hide password" : "Show password"
-        );
-      }
-      return;
-    }
-
     var imageButton = event.target.closest("[data-toggle-image]");
     if (imageButton) {
       var imageTarget = document.getElementById(
@@ -247,9 +418,7 @@
 
     var fullscreenButton = event.target.closest("[data-fullscreen]");
     if (fullscreenButton) {
-      var frameTarget = document.getElementById(
-        fullscreenButton.getAttribute("data-fullscreen")
-      );
+      var frameTarget = document.getElementById(fullscreenButton.getAttribute("data-fullscreen"));
       if (frameTarget) {
         var frame = frameTarget.closest(".browser-frame") || frameTarget;
         if (frame.requestFullscreen) {
@@ -370,234 +539,80 @@
     });
   });
 
-  /* ---------- Alpine components ---------- */
+  /* ---------- Async forms ---------- */
 
-  document.addEventListener("alpine:init", function () {
-    if (!window.Alpine) {
+  async function submitAsyncForm(form) {
+    if (form.dataset.submitting === "true") {
       return;
     }
+    form.dataset.submitting = "true";
 
-    window.Alpine.data("toastRegion", function () {
-      return {
-        toasts: [],
-        _nextId: 0,
-        _timers: {},
-        init: function () {
-          var self = this;
-          document
-            .querySelectorAll("[data-toast-source] [data-toast-status]")
-            .forEach(function (node) {
-              self.push({
-                status: node.getAttribute("data-toast-status"),
-                detail: node.getAttribute("data-toast-detail"),
-              });
-            });
-          var source = document.querySelector("[data-toast-source]");
-          if (source) {
-            source.remove();
-          }
-        },
-        push: function (payload) {
-          if (!payload || !payload.detail) {
-            return;
-          }
-          var status = normalizeStatus(payload.status);
-          var id = ++this._nextId;
-          this.toasts.push({
-            id: id,
-            status: status,
-            title: payload.title || toastTitles[status],
-            detail: String(payload.detail),
-          });
-          this._timers[id] = window.setTimeout(
-            this.dismiss.bind(this, id),
-            5600
-          );
-        },
-        pause: function (id) {
-          if (this._timers[id]) {
-            window.clearTimeout(this._timers[id]);
-            delete this._timers[id];
-          }
-        },
-        resume: function (id) {
-          if (this._timers[id]) {
-            return;
-          }
-          this._timers[id] = window.setTimeout(
-            this.dismiss.bind(this, id),
-            3200
-          );
-        },
-        dismiss: function (id) {
-          if (this._timers[id]) {
-            window.clearTimeout(this._timers[id]);
-            delete this._timers[id];
-          }
-          this.toasts = this.toasts.filter(function (toast) {
-            return toast.id !== id;
-          });
-        },
-      };
-    });
-
-    function formBody(form) {
-      var hasFile = false;
-      form.querySelectorAll('input[type="file"]').forEach(function (input) {
-        if (input.files && input.files.length) {
-          hasFile = true;
-        }
-      });
-      if (hasFile) {
-        return new FormData(form);
-      }
-      // JSON endpoints only need text fields. URL-encoding avoids a multipart
-      // request, which is unnecessary and can stall behind some dev servers.
-      return new URLSearchParams(new FormData(form));
+    var button = form.querySelector('button[type="submit"]');
+    var succeeded = false;
+    if (document.activeElement instanceof HTMLElement) {
+      document.activeElement.blur();
+    }
+    if (button) {
+      button.disabled = true;
+      button.setAttribute("aria-busy", "true");
     }
 
-    window.Alpine.data("loginForm", function (options) {
-      return {
-        loading: false,
-        error: "",
-        submit: async function (event) {
-          if (this.loading) {
-            return;
-          }
-          this.loading = true;
-          this.error = "";
-          var succeeded = false;
-
-          var form = event.currentTarget;
-          var button = form.querySelector('button[type="submit"]');
-          if (document.activeElement instanceof HTMLElement) {
-            document.activeElement.blur();
-          }
-          if (button) {
-            button.disabled = true;
-            button.setAttribute("aria-busy", "true");
-          }
-
-          try {
-            var csrfField = form.querySelector("[name=csrfmiddlewaretoken]");
-            var response = await fetch(form.action || window.location.href, {
-              method: "POST",
-              body: formBody(form),
-              headers: {
-                "X-Requested-With": "XMLHttpRequest",
-                Accept: "application/json",
-                "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8",
-                "X-CSRFToken": csrfField ? csrfField.value : "",
-              },
-              credentials: "same-origin",
-            });
-            var data = await response.json().catch(function () {
-              return {
-                status: "error",
-                detail: "The server returned an unexpected response.",
-              };
-            });
-
-            if (data.status === "ok") {
-              succeeded = true;
-              window.showToast("success", data.detail || "Signed in.");
-              window.location.assign(
-                data.redirect || (options && options.next) || "/custom-admin/"
-              );
-              return;
-            }
-
-            this.error = data.detail || "Those credentials did not work.";
-            window.showToast("error", this.error);
-          } catch (error) {
-            this.error =
-              "Network error. Check your connection and try again.";
-            window.showToast("error", this.error);
-          } finally {
-            // Keep the button locked while the browser follows a successful
-            // redirect so a second click cannot submit the form again.
-            if (!succeeded) {
-              this.loading = false;
-              if (button) {
-                button.disabled = false;
-                button.removeAttribute("aria-busy");
-              }
-            }
-          }
+    try {
+      var csrfField = form.querySelector("[name=csrfmiddlewaretoken]");
+      var response = await fetch(form.action || window.location.href, {
+        method: "POST",
+        body: new URLSearchParams(new FormData(form)),
+        headers: {
+          "X-Requested-With": "XMLHttpRequest",
+          Accept: "application/json",
+          "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8",
+          "X-CSRFToken": csrfField ? csrfField.value : "",
         },
-      };
-    });
+        credentials: "same-origin",
+      });
+      var data = await response.json().catch(function () {
+        return {
+          status: "error",
+          detail: "The server returned an unexpected response.",
+        };
+      });
 
-    window.Alpine.data("asyncForm", function (options) {
-      return {
-        loading: false,
-        submit: async function (event) {
-          if (this.loading) {
-            return;
-          }
-          this.loading = true;
-          var succeeded = false;
+      if (response.ok && data.status === "ok") {
+        succeeded = true;
+        window.showToast("success", data.detail || "Done.");
+        window.location.assign(
+          data.redirect || form.getAttribute("data-redirect") || "/"
+        );
+        return;
+      }
 
-          var form = event.currentTarget;
-          var button = form.querySelector('button[type="submit"]');
-          if (document.activeElement instanceof HTMLElement) {
-            document.activeElement.blur();
-          }
-          if (button) {
-            button.disabled = true;
-            button.setAttribute("aria-busy", "true");
-          }
+      window.showToast(
+        "error",
+        data.detail || "The request could not be completed."
+      );
+    } catch (error) {
+      window.showToast(
+        "error",
+        "Network error. Check your connection and try again."
+      );
+    } finally {
+      if (!succeeded) {
+        delete form.dataset.submitting;
+        if (button) {
+          button.disabled = false;
+          button.removeAttribute("aria-busy");
+        }
+      }
+    }
+  }
 
-          try {
-            var csrfField = form.querySelector("[name=csrfmiddlewaretoken]");
-            var response = await fetch(form.action, {
-              method: "POST",
-              body: formBody(form),
-              headers: {
-                "X-Requested-With": "XMLHttpRequest",
-                Accept: "application/json",
-                "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8",
-                "X-CSRFToken": csrfField ? csrfField.value : "",
-              },
-              credentials: "same-origin",
-            });
-            var data = await response.json().catch(function () {
-              return {
-                status: "error",
-                detail: "The server returned an unexpected response.",
-              };
-            });
-
-            if (data.status === "ok") {
-              succeeded = true;
-              window.showToast("success", data.detail || "Done.");
-              window.location.assign(
-                data.redirect || (options && options.redirect) || "/"
-              );
-              return;
-            }
-
-            window.showToast(
-              "error",
-              data.detail || "The request could not be completed."
-            );
-          } catch (error) {
-            window.showToast(
-              "error",
-              "Network error. Check your connection and try again."
-            );
-          } finally {
-            if (!succeeded) {
-              this.loading = false;
-              if (button) {
-                button.disabled = false;
-                button.removeAttribute("aria-busy");
-              }
-            }
-          }
-        },
-      };
-    });
+  document.addEventListener("submit", function (event) {
+    var form = event.target;
+    if (!form.matches || !form.matches("form[data-async-form]")) {
+      return;
+    }
+    event.preventDefault();
+    submitAsyncForm(form);
   });
 
   /* ---------- HTMX glue ---------- */
