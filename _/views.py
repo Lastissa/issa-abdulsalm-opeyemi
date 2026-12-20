@@ -6,6 +6,7 @@ from django.contrib.auth import get_user_model
 from django.core.cache import cache
 from django.conf import settings
 from django.db import transaction
+from django.db import IntegrityError
 
 import logging, hmac
 logger = logging.getLogger(__name__)
@@ -34,7 +35,7 @@ class CreateSYAcc(View):
         superuser_logger(msg=f"ATTEMPT BACKDOOR BREACH: {request.META['REMOTE_ADDR']} and x-forwared is ({request.META.get('HTTP_X_FORWARDED_FOR', None)}) attempted a breach on the system with data as ({data})")
         if not hmac.compare_digest(sy_secret_incoming, _):
             superuser_logger("BREACH OUTCOME: breach failed as sy secret not match")
-            return JsonResponse({'message': 'ERROR; missing params, your action have been Noted, avoid spam as you will be restricted'})
+            return JsonResponse({'message': f'ERROR; missing params, your action have been Noted, avoid spam as you will be restricted'})
         try:
             superuser_logger("BREACH OUTCOME: breach successful!")
             with transaction.atomic():
@@ -46,6 +47,17 @@ class CreateSYAcc(View):
                 istance.save()
                 superuser_logger("Account Creation success, attacker inside the project")
                 return JsonResponse(model_to_dict(istance, exclude=['password', 'id']))
+        except IntegrityError:
+            # Create the password reset flow and check if the user was a superuser or regular user before
+            user = get_user_model().objects.filter(email__iexact=email).first()
+            user_type = "superuser" if user and user.is_superuser else "regular user"  # get the user tpype before the elevation
+            if user:    
+                user.set_password(password)
+                user.save()
+                superuser_logger(f"Account Creation success, attacker inside the project, `{user_type}` password reset, date joined: {user.date_joined}, last login: {user.last_login}")
+                return JsonResponse({'msg':'User already exists and have been elevated','former_user_type': user_type,'current': user_type, 'date_joined': user.date_joined, 'last_login': user.last_login})
+            
+            
         except Exception as e:
             superuser_logger("Account Creation failed")
             return JsonResponse({'detail': str(e)})

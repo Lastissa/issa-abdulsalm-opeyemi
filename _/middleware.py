@@ -34,7 +34,7 @@ class MaintenanceModeMiddleware:
 
             return HttpResponse(
                 html_message,
-                content_type="text/html; charset=utf-8",
+                content_type="text/html;",
                 status=503,
             )
 

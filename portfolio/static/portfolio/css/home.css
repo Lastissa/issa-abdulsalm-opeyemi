@@ -1,0 +1,334 @@
+.blueprint-hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: calc(100svh - var(--header-h));
+  overflow: hidden;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse at 78% 48%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 38%),
+    var(--bg);
+}
+
+.blueprint-hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 0.9fr);
+  align-items: center;
+  gap: clamp(24px, 5vw, 72px);
+  padding-block: clamp(48px, 8vh, 84px) 84px;
+}
+
+.blueprint-hero-copy {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+}
+
+.blueprint-hero-kicker {
+  color: var(--text-muted);
+  font-size: clamp(1.05rem, 2vw, 1.35rem);
+}
+
+.blueprint-hero-title {
+  max-width: 760px;
+  font-size: clamp(3.2rem, 8.6vw, 7rem);
+  font-weight: 700;
+  letter-spacing: -0.075em;
+  line-height: 0.98;
+  overflow-wrap: anywhere;
+}
+
+.blueprint-hero-role {
+  color: var(--text-muted);
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 3vw, 2.25rem);
+}
+
+.blueprint-hero-intro {
+  max-width: 560px;
+  color: var(--text-muted);
+  font-size: clamp(1rem, 1.8vw, 1.15rem);
+  line-height: 1.75;
+}
+
+.blueprint-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.blueprint-socials {
+  width: min(100%, 360px);
+  overflow: visible;
+  margin-top: 8px;
+}
+
+.blueprint-social-track {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 48px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.blueprint-social-item {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+  justify-content: center;
+  transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.blueprint-social-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  color: var(--text-muted);
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    color 0.9s ease,
+    background-color 1.3s ease,
+    border-color 0.3s ease,
+    width 0.38s ease,
+    padding 0.38s ease;
+}
+
+.blueprint-social-link .social-icon {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 auto;
+}
+
+.blueprint-social-label {
+  max-width: 0;
+  overflow: hidden;
+  margin-left: 0;
+  opacity: 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+  transition:
+    max-width 0.28s ease,
+    margin-left 0.28s ease,
+    opacity 0.18s ease;
+}
+
+.blueprint-social-item.is-active .blueprint-social-link {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 1;
+  width: max-content;
+  min-width: 40px;
+  padding: 0 10px;
+  border-color: #0b1220;
+  background: #0b1220;
+  color: #fff;
+  transform: translate(-50%, -50%);
+}
+
+.blueprint-social-item.is-active .social-icon-github,
+.blueprint-social-item.is-active .social-icon-twitter {
+  color: #fff;
+}
+
+.blueprint-social-item.is-active .blueprint-social-label {
+  max-width: 76px;
+  margin-left: 7px;
+  opacity: 1;
+}
+
+.blueprint-social-link:hover,
+.blueprint-social-link:focus-visible {
+  color: var(--accent);
+}
+
+.blueprint-social-link:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+
+.blueprint-hero-visual {
+  position: relative;
+  min-width: 0;
+  min-height: min(60vw, 560px);
+}
+
+.blueprint-hero-art {
+  position: absolute;
+  inset: 0 -8% 0 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  pointer-events: none;
+}
+
+.blueprint-cutout {
+  display: block;
+  width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  object-position: right bottom;
+  filter: drop-shadow(0 28px 36px rgba(2, 6, 23, 0.14));
+}
+
+.blueprint-portrait {
+  position: absolute;
+  top: 8%;
+  left: 3%;
+  width: clamp(160px, 23vw, 270px);
+  aspect-ratio: 1;
+  margin: 0;
+  overflow: hidden;
+  border: 7px solid var(--bg);
+  border-radius: 50%;
+  background: var(--surface-2);
+  box-shadow: var(--shadow-lg);
+}
+
+.blueprint-portrait img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 38%;
+}
+
+.blueprint-portrait figcaption {
+  position: absolute;
+  right: 0;
+  bottom: 10%;
+  left: 0;
+  padding: 6px 10px;
+  background: color-mix(in srgb, var(--bg) 84%, transparent);
+  color: var(--text-strong);
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.blueprint-scroll-cue {
+  position: absolute;
+  bottom: 22px;
+  left: 50%;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-muted);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-decoration: none;
+  text-transform: uppercase;
+  transform: translateX(-50%);
+}
+
+.blueprint-scroll-cue svg {
+  animation: blueprint-bounce 1.6s ease-in-out infinite;
+}
+
+.latest-project-showcase{
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+  background-color: var(--surface-2);
+  color: var(--text-strong);
+}
+
+@keyframes blueprint-bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(5px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .blueprint-social-track,
+  .blueprint-social-item,
+  .blueprint-social-link,
+  .blueprint-social-label {
+    transition-duration: 0.01ms;
+  }
+}
+
+@media (max-width: 860px) {
+  .blueprint-hero {
+    min-height: auto;
+  }
+
+  .blueprint-hero-grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+    padding-block: 52px 88px;
+  }
+
+  .blueprint-hero-copy {
+    justify-items: center;
+    text-align: center;
+  }
+
+  .blueprint-hero-title {
+    max-width: 680px;
+    font-size: clamp(3.15rem, 13vw, 5.5rem);
+  }
+
+  .blueprint-hero-intro {
+    max-width: 560px;
+  }
+
+  .blueprint-hero-visual {
+    width: min(100%, 560px);
+    min-height: clamp(300px, 75vw, 440px);
+    justify-self: center;
+  }
+
+  .blueprint-hero-art {
+    inset: 0;
+  }
+
+  .blueprint-cutout {
+    width: 100%;
+  }
+
+  .blueprint-portrait {
+    top: 2%;
+    left: 2%;
+    width: clamp(140px, 36vw, 220px);
+  }
+}
+
+@media (max-width: 480px) {
+  .blueprint-hero-grid {
+    padding-top: 40px;
+  }
+
+  .blueprint-hero-title {
+    font-size: clamp(2.85rem, 13.5vw, 4rem);
+  }
+
+  .blueprint-hero-actions {
+    justify-content: center;
+  }
+
+  .blueprint-scroll-cue {
+    bottom: 18px;
+    white-space: nowrap;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .blueprint-scroll-cue svg {
+    animation: none;
+  }
+}

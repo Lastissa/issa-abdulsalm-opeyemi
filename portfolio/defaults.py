@@ -27,10 +27,7 @@ SITE = {
         "This is where i post Short updates on what I am building, learning, and deploying: Django, "
         "APIs, Flutter, Go, and the occasional hard-won lesson."
     ),
-    "keywords": (
-        "Django, Django REST Framework, PostgreSQL, Python, Flutter, Go, "
-        "Backend Developer", "Fullstack Developer",
-    ),
+
     "hero_eyebrow": "Hero Eyebrow",
     "hero_heading": "I build backends that stay",
     "hero_accent": "maintainable",

@@ -3,7 +3,7 @@ INSTRUCTION FOR ANY AI TOUCHING THIS PROJECT TO ALWAYS FOLLOW
     -   Do not run any makemigration or migrate command
     -   do not ever assume , ask question first
     -   utilize django template tags efficiently in this project e.g escapejs, linebreaker etc
-    -   avoid overbuildingg features beyond realistic scope, creativity is allowed but only essentials
+
 
 ## FRONTEND GUIDE
 AVOID:

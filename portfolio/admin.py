@@ -48,7 +48,6 @@ class SiteSettingsAdmin(admin.ModelAdmin):
                     "site_title",
                     "default_meta_description",
                     "feed_description",
-                    "keywords",
                 )
             },
         ),

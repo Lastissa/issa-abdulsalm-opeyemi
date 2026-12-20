@@ -80,7 +80,6 @@ def _build_site_payload():
         "domain": getattr(settings, "FULL_DOMAIN", "").rstrip("/"),
         "default_description": site.default_meta_description,
         "feed_description": site.feed_description,
-        "keywords": site.keywords,
         "hero_eyebrow": site.hero_eyebrow,
         "hero_heading": site.hero_heading,
         "hero_accent": site.hero_accent,
