@@ -23,8 +23,8 @@
   <meta name="robots" content="{% block robots %}index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1{% endblock %}">
   <link rel="canonical" href="{% block canonical_url %}{{ site.canonical_url }}{% endblock %}">
   <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#f7f9fc" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#070b10" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f8f7f5" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
 
   <meta property="og:type" content="{% block og_type %}website{% endblock %}">
   <meta property="og:site_name" content="{{ site.title }}">
@@ -46,7 +46,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="{% static 'portfolio/css/base.css' %}">
+  <link rel="stylesheet" href="{% static 'portfolio/css/base.css?v004' %}">
 
   <link rel="icon" type="image/png" sizes="32x32" href="{% static 'portfolio/images/favicon.png' %}">
   <link rel="icon" type="image/png" sizes="16x16" href="{% static 'portfolio/images/favicon.png' %}">
@@ -160,7 +160,10 @@
     <p>&copy; {% now "Y" %} {{ site.full_name }}</p>
     <div class="footer-bottom-links">
       {% if request.user.is_staff %}
-        <form method="post" action="{% url 'portfolio:logout' %}">
+        <form method="post"
+              action="{% url 'portfolio:logout' %}"
+              data-async-form
+              data-redirect="{% url 'portfolio:home' %}">
           {% csrf_token %}
           <button class="link-button" type="submit">Sign out</button>
         </form>
@@ -172,7 +175,6 @@
 </footer>
 {% endblock site_footer %}
 
-<script src="{% static 'portfolio/vendor/htmx.min.js' %}" defer></script>
 <script src="{% static 'portfolio/js/main.js' %}" defer></script>
 <script>
 </script>

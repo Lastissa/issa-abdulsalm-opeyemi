@@ -47,7 +47,7 @@
 {% endblock %}
 
 {% block extra_head %}
-<link rel="stylesheet" href="{% static 'portfolio/css/home.css' %}">
+<link rel="stylesheet" href="{% static 'portfolio/css/home.css?v001' %}">
 {% endblock %}
 
 {% block content %}
@@ -75,7 +75,7 @@
       {% comment %} <p class="blueprint-hero-role">{{ site.role_title|default:"Software developer" }}</p> {% endcomment %}
       <p class="blueprint-hero-intro">I help community, businesses and startups turn ideas into platforms that can generate revenues and be of impact to the society at large by combining my skills into innovative solutions.</p>
       <div class="blueprint-hero-actions">
-        <a class="btn btn-primary" href="{% url 'portfolio:projects' %}">Past projects</a>
+        <a class="btn btn-primary" href="#latest-project-showcase">Past projects</a>
         <a class="btn btn-ghost" href="{% url 'portfolio:cv' %}">View CV</a>
       </div>
 
@@ -90,15 +90,66 @@
       </figure>
     </div>
   </div>
-  <a class="blueprint-scroll-cue" href="#home-footer">
-    <span>Scroll for more info</span>
-    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>
-  </a>
+
 </section>
 
 <section class="latest-project-showcase">
+  <div class="container">
+    <div class="latest-project-showcase-row" data-project-showcase id="latest-project-showcase">
+      <div class="latest-project-media">
+        <div class="latest-project-slider" data-project-slider>
+          <div class="latest-project-slides">
+            {% for image_url in latest_project_images %}
+            <figure class="latest-project-slide{% if forloop.first %} is-active{% endif %}" data-project-slide>
+              <img src="{{ image_url }}" alt="{{ latest_project.name }} preview {{ forloop.counter }}" loading="lazy">
+            </figure>
+            {% endfor %}
+          </div>
+          {% if latest_project_images|length > 1 %}
+          <div class="latest-project-dots" role="tablist" aria-label="Project images">
+            {% for image_url in latest_project_images %}
+            <button class="latest-project-dot{% if forloop.first %} is-active{% endif %}" type="button" role="tab" aria-label="Show image {{ forloop.counter }}" aria-selected="{% if forloop.first %}true{% else %}false{% endif %}" data-project-dot="{{ forloop.counter0 }}"></button>
+            {% endfor %}
+          </div>
+          {% endif %}
+        </div>
+      </div>
+      <hr class="latest-project-divider" aria-hidden="true">
+      <div class="latest-project-copy">
+        <h2>{{ latest_project.name|default:"Latest project" }}</h2>
+        {% if latest_project.description %}
+        <div class="latest-project-description">{{ latest_project.description|urlize|linebreaksbr }}</div>
+        {% else %}
+        <p class="latest-project-description">Project details are being prepared.</p>
+        {% endif %}
+      </div>
+    </div>
 
-{% comment %} Show the latest project only and all about it here with video , images and details {% endcomment %}
-<p>Coming Soon, Bear with me please...</p>
+    <div class="latest-project-actions">
+      <a class="btn btn-ghost" href="{% url 'portfolio:projects' %}">Other Projects</a>
+      <a class="btn btn-primary" href="{% url 'portfolio:cv' %}">View CV</a>
+    </div>
+
+    <blockquote class="scaling-principle">
+      <p>As my great brother says, "A beautiful platform without a plan to scale is an empty platform waiting to crumble." and Having this knowledge is different from knowing how to implement it, both which i can do seamlessly. </p>
+    </blockquote>
+
+    <div class="system-principles">
+      <div class="system-principle-card">
+        <h3>CACHING</h3>
+        <p>Apply caching strategies to reduce load times and improve user experience.</p>
+      </div>
+      <div class="system-principle-card">
+        <h3>RATE LIMIT</h3>
+        <p>Implement rate limiting to prevent abuse and ensure fair usage of resources.</p>
+      </div>
+      <div class="system-principle-card">
+        <h3>DB Optimize</h3>
+        <p>Optimize database queries to improve performance and reduce load times.</p>
+      </div>
+    </div>
+
+    <p class="platform-reliability">Trust & Reliability</p>
+  </div>
 </section>
 {% endblock %}

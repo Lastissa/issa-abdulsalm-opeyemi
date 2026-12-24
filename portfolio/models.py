@@ -545,6 +545,47 @@ class ProjectTechnology(models.Model):
         return f"{self.project.name}: {self.name}"
 
 
+class LatestProject(models.Model):
+    """Singleton content for the latest-project showcase on the home page."""
+
+    name = models.CharField(max_length=160, default="Latest project")
+    description = models.TextField(
+        blank=True,
+        help_text="URLs beginning with http:// or https:// are linked on the page.",
+    )
+    image_url_1 = models.URLField(max_length=500, blank=True)
+    image_url_2 = models.URLField(max_length=500, blank=True)
+    image_url_3 = models.URLField(max_length=500, blank=True)
+    image_url_4 = models.URLField(max_length=500, blank=True)
+    image_url_5 = models.URLField(max_length=500, blank=True)
+    image_url_6 = models.URLField(max_length=500, blank=True)
+    image_url_7 = models.URLField(max_length=500, blank=True)
+    image_url_8 = models.URLField(max_length=500, blank=True)
+    image_url_9 = models.URLField(max_length=500, blank=True)
+    image_url_10 = models.URLField(max_length=500, blank=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "Latest project"
+        verbose_name_plural = "Latest project"
+
+    def __str__(self):
+        return self.name
+
+    def save(self, *args, **kwargs):
+        self.pk = 1
+        super().save(*args, **kwargs)
+
+    @classmethod
+    def load(cls):
+        instance, _ = cls.objects.get_or_create(pk=1)
+        return instance
+
+    @property
+    def image_urls(self):
+        return [getattr(self, f"image_url_{number}", "") for number in range(1, 11) if getattr(self, f"image_url_{number}", "")]
+
+
 # Keep the DB row and the physical file in sync when a version is deleted.
 from django.db.models.signals import post_delete  # noqa: E402
 from django.dispatch import receiver  # noqa: E402

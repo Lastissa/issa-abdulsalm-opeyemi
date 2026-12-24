@@ -3,7 +3,7 @@ from django.contrib.auth.forms import AuthenticationForm
 from django.core.exceptions import ValidationError
 from django.core.validators import URLValidator
 
-from .models import CVVersion, FeedPost
+from .models import CVVersion, FeedPost, LatestProject
 
 
 class LoginForm(AuthenticationForm):
@@ -75,6 +75,68 @@ class FeedPostForm(forms.ModelForm):
         except ValidationError:
             raise ValidationError("Use a full http or https image URL.")
         return url
+
+
+class LatestProjectForm(forms.ModelForm):
+    class Meta:
+        model = LatestProject
+        fields = ["name", "description"] + [f"image_url_{number}" for number in range(1, 11)]
+        widgets = {
+            "name": forms.TextInput(
+                attrs={
+                    "class": "input",
+                    "maxlength": 160,
+                    "placeholder": "Project name",
+                }
+            ),
+            "description": forms.Textarea(
+                attrs={
+                    "class": "input textarea",
+                    "rows": 5,
+                    "maxlength": 5000,
+                    "placeholder": "Describe the project. Add https:// links where needed.",
+                }
+            ),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for number in range(1, 11):
+            field_name = f"image_url_{number}"
+            self.fields[field_name].widget.attrs.update(
+                {
+                    "class": "input",
+                    "placeholder": f"https://example.com/project-{number}.jpg",
+                    "inputmode": "url",
+                }
+            )
+            self.fields[field_name].label = f"Image link {number}"
+
+    def clean_name(self):
+        name = (self.cleaned_data.get("name") or "").strip()
+        if not name:
+            raise ValidationError("Enter a project name.")
+        return name
+
+    def clean_description(self):
+        return (self.cleaned_data.get("description") or "").strip()
+
+    def clean(self):
+        cleaned = super().clean()
+        validator = URLValidator(schemes=["http", "https"])
+        for number in range(1, 11):
+            field_name = f"image_url_{number}"
+            url = (cleaned.get(field_name) or "").strip()
+            if not url:
+                cleaned[field_name] = ""
+                continue
+            try:
+                validator(url)
+            except ValidationError:
+                self.add_error(field_name, "Use a full http or https image URL.")
+            else:
+                cleaned[field_name] = url
+        return cleaned
 
 
 class CVUploadForm(forms.ModelForm):

@@ -18,6 +18,7 @@ from django.http import FileResponse, Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.template import loader
 from django.template.loader import render_to_string
+from django.templatetags.static import static
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.feedgenerator import Rss201rev2Feed
@@ -36,7 +37,7 @@ from service_internal.caches import get_cache, set_cache, del_cache
 
 from .analytics import flush_caches_count_to_db, pending_snapshot
 from .content import get_page_content, get_site_payload
-from .forms import CVUploadForm, FeedPostForm, LoginForm
+from .forms import CVUploadForm, FeedPostForm, LatestProjectForm, LoginForm
 from .http import (
     api_response,
     htmx_no_content,
@@ -44,7 +45,7 @@ from .http import (
     is_htmx,
     wants_json,
 )
-from .models import CVVersion, FeedPost, PageView, Project, Visitor
+from .models import CVVersion, FeedPost, LatestProject, PageView, Project, Visitor
 
 CV_STATIC_DIR = Path(settings.BASE_DIR) / "portfolio" / "static" / "portfolio" / "files"
 CV_FALLBACK_FILENAME = "issa-abdulsalam-opeyemi-cv.pdf"
@@ -97,6 +98,14 @@ def home(request):
     latest_posts = FeedPost.objects.filter(is_published=True).select_related(
         "author"
     )[:4]
+    latest_project = LatestProject.load()
+    latest_project_images = latest_project.image_urls
+    if not latest_project_images:
+        latest_project_images = [
+            static("img/leading_project/landing_page.png"),
+            static("img/leading_project/editorial_page.png"),
+            static("img/leading_project/abureport_splash.png"),
+        ]
 
     return render(
         request,
@@ -104,6 +113,8 @@ def home(request):
         {
             "featured_projects": featured,
             "latest_posts": latest_posts,
+            "latest_project": latest_project,
+            "latest_project_images": latest_project_images,
         },
     )
 
@@ -232,13 +243,17 @@ def feed_edit(request, pk):
         form = FeedPostForm(request.POST, instance=post)
         if form.is_valid():
             form.save()
-            messages.success(request, "Post updated.")
             if is_htmx(request):
-                return htmx_response(
-                    "",
-                    toast={"status": "success", "detail": "Post updated."},
-                    redirect=post.get_absolute_url(),
+                html = render_to_string(
+                    "portfolio/partials/feed_edit_form.html",
+                    {"form": FeedPostForm(instance=post), "post": post},
+                    request=request,
                 )
+                return htmx_response(
+                    html,
+                    toast={"status": "success", "detail": "Post updated."},
+                )
+            messages.success(request, "Post updated.")
             return redirect(post.get_absolute_url())
 
         if is_htmx(request):
@@ -509,7 +524,32 @@ def logout_view(request):
 
 
 @staff_required
+@require_http_methods(["GET", "POST"])
 def custom_admin_dashboard(request):
+    latest_project = LatestProject.load()
+    latest_project_form = LatestProjectForm(instance=latest_project)
+    if request.method == "POST":
+        latest_project_form = LatestProjectForm(
+            request.POST,
+            instance=latest_project,
+        )
+        if latest_project_form.is_valid():
+            latest_project_form.save()
+            if wants_json(request):
+                return api_response(
+                    "ok",
+                    "Latest project showcase updated.",
+                )
+            messages.success(request, "Latest project showcase updated.")
+            return redirect("portfolio:custom_admin")
+        if wants_json(request):
+            return api_response(
+                "error",
+                "Please correct the highlighted fields.",
+                http_status=400,
+                errors=latest_project_form.errors.get_json_data(),
+            )
+
     today = timezone.localdate()
     window_start = today - timedelta(days=settings.ANALYTICS_WINDOW_DAYS - 1)
 
@@ -570,6 +610,8 @@ def custom_admin_dashboard(request):
         "recent_posts": FeedPost.objects.select_related("author")[:5],
         "pending": pending_snapshot(),
         "window_days": settings.ANALYTICS_WINDOW_DAYS,
+        "latest_project": latest_project,
+        "latest_project_form": latest_project_form,
     }
     return render(request, "portfolio/custom_admin/dashboard.html", context)
 

@@ -8,34 +8,34 @@
   --font-body: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
 
-  --bg: #f7f9fc;
-  --bg-subtle: #eef3f8;
-  --surface: #ffffff;
-  --surface-2: #f1f5f9;
-  --surface-3: #e8eef4;
-  --text: #0b1220;
-  --text-strong: #020617;
-  --text-muted: #334155;
-  --text-faint: #475569;
-  --border: #dbe3ec;
-  --border-strong: #b8c4d2;
-  --accent: #0f766e;
-  --accent-hover: #0b5f59;
-  --accent-soft: #ccfbf1;
+  --bg: #f8f7f5;
+  --bg-subtle: #f2f1ed;
+  --surface: #fdfcf9;
+  --surface-2: #f4f3ef;
+  --surface-3: #ebe9e3;
+  --text: #322f2a;
+  --text-strong: #211f1b;
+  --text-muted: #5c574e;
+  --text-faint: #6b655a;
+  --border: #e1dfd8;
+  --border-strong: #c9c5bb;
+  --accent: #2f7168;
+  --accent-hover: #285f58;
+  --accent-soft: #d9ebe4;
   --accent-contrast: #ffffff;
-  --accent-2: #d97706;
-  --success: #047857;
-  --success-soft: #d1fae5;
-  --warning: #b45309;
-  --warning-soft: #fef3c7;
-  --danger: #b91c1c;
-  --danger-soft: #fee2e2;
-  --info: #0369a1;
-  --info-soft: #e0f2fe;
-  --ring: rgba(15, 118, 110, 0.35);
-  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
-  --shadow-md: 0 12px 32px -16px rgba(15, 23, 42, 0.22);
-  --shadow-lg: 0 32px 80px -32px rgba(15, 23, 42, 0.3);
+  --accent-2: #b87837;
+  --success: #347357;
+  --success-soft: #e0eee3;
+  --warning: #95611d;
+  --warning-soft: #f6ead2;
+  --danger: #a54037;
+  --danger-soft: #f5e2dd;
+  --info: #456f8c;
+  --info-soft: #e1ebf1;
+  --ring: rgba(47, 113, 104, 0.32);
+  --shadow-sm: 0 1px 2px rgba(63, 48, 29, 0.07);
+  --shadow-md: 0 12px 32px -16px rgba(63, 48, 29, 0.2);
+  --shadow-lg: 0 32px 80px -32px rgba(63, 48, 29, 0.26);
   --radius-sm: 8px;
   --radius-md: 14px;
   --radius-lg: 17px;
@@ -46,35 +46,59 @@
 }
 
 :root[data-theme="dark"] {
-  --bg: #070b10;
-  --bg-subtle: #0b1118;
-  --surface: #0f1720;
-  --surface-2: #131d28;
-  --surface-3: #1a2633;
-  --text: #eef4fb;
-  --text-strong: #ffffff;
-  --text-muted: #cbd5e1;
-  --text-faint: #a8b6c8;
-  --border: #243345;
-  --border-strong: #38506a;
-  --accent: #2dd4bf;
-  --accent-hover: #5eead4;
-  --accent-soft: rgba(45, 212, 191, 0.12);
-  --accent-contrast: #04211d;
-  --accent-2: #fbbf24;
-  --success: #34d399;
-  --success-soft: rgba(52, 211, 153, 0.12);
-  --warning: #fbbf24;
-  --warning-soft: rgba(251, 191, 36, 0.12);
-  --danger: #f87171;
-  --danger-soft: rgba(248, 113, 113, 0.12);
-  --info: #38bdf8;
-  --info-soft: rgba(56, 189, 248, 0.12);
-  --ring: rgba(45, 212, 191, 0.4);
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
-  --shadow-md: 0 12px 32px -16px rgba(0, 0, 0, 0.7);
-  --shadow-lg: 0 32px 80px -32px rgba(0, 0, 0, 0.9);
+  --bg: #111318;
+  --bg-subtle: #171a20;
+  --surface: #1c2027;
+  --surface-2: #222730;
+  --surface-3: #2a303a;
+  --text: #e5e7eb;
+  --text-strong: #f8fafc;
+  --text-muted: #c3c8d1;
+  --text-faint: #9ca5b2;
+  --border: #303641;
+  --border-strong: #444d5b;
+  --accent: #78c8b5;
+  --accent-hover: #91d7c6;
+  --accent-soft: rgba(120, 200, 181, 0.14);
+  --accent-contrast: #10211d;
+  --accent-2: #dfb76f;
+  --success: #7ac39c;
+  --success-soft: rgba(122, 195, 156, 0.14);
+  --warning: #e6bc70;
+  --warning-soft: rgba(230, 188, 112, 0.14);
+  --danger: #ec8e86;
+  --danger-soft: rgba(236, 142, 134, 0.14);
+  --info: #8dbce0;
+  --info-soft: rgba(141, 188, 224, 0.14);
+  --ring: rgba(120, 200, 181, 0.38);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.24);
+  --shadow-md: 0 12px 32px -16px rgba(0, 0, 0, 0.48);
+  --shadow-lg: 0 32px 80px -32px rgba(0, 0, 0, 0.62);
   color-scheme: dark;
+}
+
+html.theme-transitioning,
+html.theme-transitioning body,
+html.theme-transitioning body *,
+html.theme-transitioning body *::before,
+html.theme-transitioning body *::after {
+  transition:
+    color 192ms ease-in-out,
+    background-color 192ms ease-in-out,
+    border-color 192ms ease-in-out,
+    box-shadow 192ms ease-in-out,
+    fill 192ms ease-in-out,
+    stroke 192ms ease-in-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.theme-transitioning,
+  html.theme-transitioning body,
+  html.theme-transitioning body *,
+  html.theme-transitioning body *::before,
+  html.theme-transitioning body *::after {
+    transition-duration: 0.01ms;
+  }
 }
 
 *,
@@ -93,7 +117,7 @@ body {
   overflow-x: clip;
   background: var(--bg);
   color: var(--text);
-  font-family: var(--font-body);
+  /* font-family: var(--font-body); */
   font-size: 16px;
   line-height: 1.65;
   -webkit-font-smoothing: antialiased;
@@ -155,23 +179,6 @@ ol {
   max-width: var(--container);
   margin-inline: auto;
   padding-inline: clamp(16px, 4vw, 32px);
-}
-
-.skip-link {
-  position: absolute;
-  left: 12px;
-  top: -100px;
-  z-index: 200;
-  padding: 10px 16px;
-  background: var(--accent);
-  color: var(--accent-contrast);
-  border-radius: var(--radius-sm);
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.skip-link:focus {
-  top: 12px;
 }
 
 .site-header {
@@ -301,15 +308,10 @@ ol {
   padding: 0;
   border: 1px solid transparent;
   border-radius: 10px;
-  background: var(--surface);
+  background: transparent;
   color: var(--text);
   cursor: pointer;
   transition: border-color 0.15s ease, background 0.15s ease;
-}
-
-.icon-button:hover {
-  border-color: var(--border-strong);
-  background: var(--surface-2);
 }
 
 .icon-button svg {
@@ -2293,6 +2295,68 @@ ol {
 .dashboard-grid {
   display: grid;
   gap: 16px;
+}
+
+.latest-project-admin-panel {
+  margin-bottom: 16px;
+}
+
+.latest-project-form {
+  display: grid;
+  gap: 18px;
+}
+
+.latest-project-fields {
+  display: grid;
+  gap: 14px;
+}
+
+.latest-project-image-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.latest-project-form-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.latest-project-form .form-field {
+  display: grid;
+  gap: 7px;
+}
+
+.latest-project-form .form-field label {
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.latest-project-form .textarea {
+  min-height: 112px;
+  resize: vertical;
+}
+
+.latest-project-form .field-error,
+.latest-project-form .form-errors {
+  color: var(--danger);
+  font-size: 12px;
+}
+
+.latest-project-form ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (max-width: 640px) {
+  .latest-project-image-fields {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (min-width: 1100px) {
