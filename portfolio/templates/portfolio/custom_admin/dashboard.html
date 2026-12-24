@@ -26,7 +26,7 @@
     </div>
   </div>
   <div class="panel-body">
-    <form method="post" action="{% url 'portfolio:custom_admin' %}" class="latest-project-form">
+    <form method="post" action="{% url 'portfolio:custom_admin' %}" class="latest-project-form" data-async-form>
       {% csrf_token %}
       {% if latest_project_form.non_field_errors %}
       <div class="form-errors">{{ latest_project_form.non_field_errors }}</div>

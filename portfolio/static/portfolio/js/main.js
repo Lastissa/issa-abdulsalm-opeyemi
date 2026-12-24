@@ -35,15 +35,9 @@
   }
 
   function syncThemeColor(theme) {
+    var color = theme === "dark" ? "#111318" : "#f8f7f5";
     document.querySelectorAll('meta[name="theme-color"]').forEach(function (meta) {
-      var media = meta.getAttribute("media") || "";
-      // I learnt that -1 is same as not being there so the if below check to make sure light and dark exist
-      if (
-        (theme === "dark" && media.indexOf("dark") !== -1) ||
-        (theme === "light" && media.indexOf("light") !== -1)
-      ) {
-        meta.setAttribute("content", theme === "dark" ? "#070b10" : "#f7f9fc");
-      }
+      meta.setAttribute("content", color);
     });
   }
 
@@ -181,6 +175,22 @@
   syncThemeButton(currentTheme);
   syncThemeColor(currentTheme);
 
+  var themeTransitionTimer = null;
+  function applyTheme(theme) {
+    root.classList.add("theme-transitioning");
+    window.getComputedStyle(root).getPropertyValue("--bg");
+    root.setAttribute("data-theme", theme);
+    syncThemeButton(theme);
+    syncThemeColor(theme);
+    if (themeTransitionTimer !== null) {
+      window.clearTimeout(themeTransitionTimer);
+    }
+    themeTransitionTimer = window.setTimeout(function () {
+      root.classList.remove("theme-transitioning");
+      themeTransitionTimer = null;
+    }, 230);
+  }
+
   document.addEventListener("click", function (event) {
     var toggle = event.target.closest("[data-theme-toggle]");
     if (!toggle) {
@@ -190,10 +200,8 @@
       (root.getAttribute("data-theme") || systemTheme()) === "dark"
         ? "light"
         : "dark";
-    root.setAttribute("data-theme", next);
+    applyTheme(next);
     safeStorageSet("theme", next);
-    syncThemeButton(next);
-    syncThemeColor(next);
   });
 
   if (window.matchMedia) {
@@ -203,9 +211,7 @@
         return;
       }
       var next = event.matches ? "dark" : "light";
-      root.setAttribute("data-theme", next);
-      syncThemeButton(next);
-      syncThemeColor(next);
+      applyTheme(next);
     };
     if (media.addEventListener) {
       media.addEventListener("change", onSystemChange);
@@ -630,14 +636,54 @@
 
   /* ---------- Async forms ---------- */
 
+  function clearAsyncFieldErrors(form) {
+    form.querySelectorAll(".async-field-error").forEach(function (error) {
+      error.remove();
+    });
+    form.querySelectorAll('[aria-invalid="true"]').forEach(function (field) {
+      field.removeAttribute("aria-invalid");
+    });
+  }
+
+  function showAsyncFieldErrors(form, errors) {
+    if (!errors) {
+      return;
+    }
+    Object.keys(errors).forEach(function (name) {
+      var field = form.elements.namedItem(name);
+      if (field && !field.tagName && field.length) {
+        field = field[0];
+      }
+      if (!field || !field.tagName) {
+        return;
+      }
+
+      var messages = (errors[name] || []).map(function (error) {
+        return typeof error === "string" ? error : error.message;
+      }).filter(Boolean);
+      if (!messages.length) {
+        return;
+      }
+
+      var errorElement = document.createElement("div");
+      errorElement.className = "async-field-error field-error";
+      errorElement.setAttribute("role", "alert");
+      errorElement.textContent = messages.join(" ");
+      field.setAttribute("aria-invalid", "true");
+      var fieldContainer = field.closest(".form-field, .field") || field.parentElement;
+      fieldContainer.appendChild(errorElement);
+    });
+  }
+
   async function submitAsyncForm(form) {
     if (form.dataset.submitting === "true") {
       return;
     }
     form.dataset.submitting = "true";
+    clearAsyncFieldErrors(form);
 
     var button = form.querySelector('button[type="submit"]');
-    var succeeded = false;
+    var navigating = false;
     if (document.activeElement instanceof HTMLElement) {
       document.activeElement.blur();
     }
@@ -650,11 +696,10 @@
       var csrfField = form.querySelector("[name=csrfmiddlewaretoken]");
       var response = await fetch(form.action || window.location.href, {
         method: "POST",
-        body: new URLSearchParams(new FormData(form)),
+        body: new FormData(form),
         headers: {
           "X-Requested-With": "XMLHttpRequest",
           Accept: "application/json",
-          "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8",
           "X-CSRFToken": csrfField ? csrfField.value : "",
         },
         credentials: "same-origin",
@@ -667,14 +712,16 @@
       });
 
       if (response.ok && data.status === "ok") {
-        succeeded = true;
         window.showToast("success", data.detail || "Done.");
-        window.location.assign(
-          data.redirect || form.getAttribute("data-redirect") || "/"
-        );
+        var redirect = data.redirect || form.getAttribute("data-redirect");
+        if (redirect) {
+          navigating = true;
+          window.location.assign(redirect);
+        }
         return;
       }
 
+      showAsyncFieldErrors(form, data.errors);
       window.showToast(
         "error",
         data.detail || "The request could not be completed."
@@ -685,7 +732,7 @@
         "Network error. Check your connection and try again."
       );
     } finally {
-      if (!succeeded) {
+      if (!navigating) {
         delete form.dataset.submitting;
         if (button) {
           button.disabled = false;
@@ -697,7 +744,13 @@
 
   document.addEventListener("submit", function (event) {
     var form = event.target;
-    if (!form.matches || !form.matches("form[data-async-form]")) {
+    if (
+      !form.matches ||
+      !form.matches("form") ||
+      form.method.toUpperCase() !== "POST" ||
+      form.hasAttribute("hx-post") ||
+      event.defaultPrevented
+    ) {
       return;
     }
     event.preventDefault();

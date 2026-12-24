@@ -243,13 +243,17 @@ def feed_edit(request, pk):
         form = FeedPostForm(request.POST, instance=post)
         if form.is_valid():
             form.save()
-            messages.success(request, "Post updated.")
             if is_htmx(request):
-                return htmx_response(
-                    "",
-                    toast={"status": "success", "detail": "Post updated."},
-                    redirect=post.get_absolute_url(),
+                html = render_to_string(
+                    "portfolio/partials/feed_edit_form.html",
+                    {"form": FeedPostForm(instance=post), "post": post},
+                    request=request,
                 )
+                return htmx_response(
+                    html,
+                    toast={"status": "success", "detail": "Post updated."},
+                )
+            messages.success(request, "Post updated.")
             return redirect(post.get_absolute_url())
 
         if is_htmx(request):
@@ -531,8 +535,20 @@ def custom_admin_dashboard(request):
         )
         if latest_project_form.is_valid():
             latest_project_form.save()
+            if wants_json(request):
+                return api_response(
+                    "ok",
+                    "Latest project showcase updated.",
+                )
             messages.success(request, "Latest project showcase updated.")
             return redirect("portfolio:custom_admin")
+        if wants_json(request):
+            return api_response(
+                "error",
+                "Please correct the highlighted fields.",
+                http_status=400,
+                errors=latest_project_form.errors.get_json_data(),
+            )
 
     today = timezone.localdate()
     window_start = today - timedelta(days=settings.ANALYTICS_WINDOW_DAYS - 1)
