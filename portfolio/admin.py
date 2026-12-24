@@ -4,6 +4,7 @@ from .models import (
     CVVersion,
     EducationEntry,
     FeedPost,
+    LatestProject,
     LoginPoint,
     NowItem,
     PageContent,
@@ -17,6 +18,31 @@ from .models import (
     SocialLink,
     Visitor,
 )
+
+
+@admin.register(LatestProject)
+class LatestProjectAdmin(admin.ModelAdmin):
+    list_display = ("name", "updated_at")
+    readonly_fields = ("updated_at",)
+
+    fieldsets = (
+        ("Project", {"fields": ("name", "description")}),
+        (
+            "Slideshow image links",
+            {
+                "fields": tuple(
+                    f"image_url_{number}" for number in range(1, 11)
+                )
+            },
+        ),
+        ("Metadata", {"fields": ("updated_at",)}),
+    )
+
+    def has_add_permission(self, request):
+        return not LatestProject.objects.exists()
+
+    def has_delete_permission(self, request, obj=None):
+        return False
 
 
 @admin.register(SiteSettings)

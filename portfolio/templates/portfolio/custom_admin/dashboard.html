@@ -18,6 +18,66 @@
   </span>
 </div>
 
+<section class="panel latest-project-admin-panel" aria-labelledby="latest-project-heading">
+  <div class="panel-head">
+    <div>
+      <div class="panel-title" id="latest-project-heading">Latest project show</div>
+      <div class="panel-subtitle">Controls the showcase on the home page</div>
+    </div>
+  </div>
+  <div class="panel-body">
+    <form method="post" action="{% url 'portfolio:custom_admin' %}" class="latest-project-form">
+      {% csrf_token %}
+      {% if latest_project_form.non_field_errors %}
+      <div class="form-errors">{{ latest_project_form.non_field_errors }}</div>
+      {% endif %}
+      <div class="latest-project-fields">
+        <div class="form-field">
+          <label for="{{ latest_project_form.name.id_for_label }}">Project name</label>
+          <input
+            class="input"
+            type="text"
+            id="id_name"
+            name="name"
+            maxlength="160"
+            value="{{ latest_project_form.name.value|default_if_none:'' }}"
+            placeholder="Project name"
+          >
+          {% if latest_project_form.name.errors %}<div class="field-error">{{ latest_project_form.name.errors }}</div>{% endif %}
+        </div>
+        <div class="form-field">
+          <label for="{{ latest_project_form.description.id_for_label }}">Description</label>
+          <textarea
+            class="input textarea"
+            id="id_description"
+            name="description"
+            maxlength="5000"
+            rows="5"
+            placeholder="Describe the project. Add https:// links where needed."
+          >{{ latest_project_form.description.value|default_if_none:'' }}</textarea>
+          {% if latest_project_form.description.errors %}<div class="field-error">{{ latest_project_form.description.errors }}</div>{% endif %}
+        </div>
+      </div>
+      <div class="latest-project-image-fields">
+        <div class="form-field"><label for="id_image_url_1">Image link 1</label><input class="input" type="url" id="id_image_url_1" name="image_url_1" maxlength="500" value="{{ latest_project_form.image_url_1.value|default_if_none:'' }}" placeholder="https://example.com/project-1.jpg">{% if latest_project_form.image_url_1.errors %}<div class="field-error">{{ latest_project_form.image_url_1.errors }}</div>{% endif %}</div>
+        <div class="form-field"><label for="id_image_url_2">Image link 2</label><input class="input" type="url" id="id_image_url_2" name="image_url_2" maxlength="500" value="{{ latest_project_form.image_url_2.value|default_if_none:'' }}" placeholder="https://example.com/project-2.jpg">{% if latest_project_form.image_url_2.errors %}<div class="field-error">{{ latest_project_form.image_url_2.errors }}</div>{% endif %}</div>
+        <div class="form-field"><label for="id_image_url_3">Image link 3</label><input class="input" type="url" id="id_image_url_3" name="image_url_3" maxlength="500" value="{{ latest_project_form.image_url_3.value|default_if_none:'' }}" placeholder="https://example.com/project-3.jpg">{% if latest_project_form.image_url_3.errors %}<div class="field-error">{{ latest_project_form.image_url_3.errors }}</div>{% endif %}</div>
+        <div class="form-field"><label for="id_image_url_4">Image link 4</label><input class="input" type="url" id="id_image_url_4" name="image_url_4" maxlength="500" value="{{ latest_project_form.image_url_4.value|default_if_none:'' }}" placeholder="https://example.com/project-4.jpg">{% if latest_project_form.image_url_4.errors %}<div class="field-error">{{ latest_project_form.image_url_4.errors }}</div>{% endif %}</div>
+        <div class="form-field"><label for="id_image_url_5">Image link 5</label><input class="input" type="url" id="id_image_url_5" name="image_url_5" maxlength="500" value="{{ latest_project_form.image_url_5.value|default_if_none:'' }}" placeholder="https://example.com/project-5.jpg">{% if latest_project_form.image_url_5.errors %}<div class="field-error">{{ latest_project_form.image_url_5.errors }}</div>{% endif %}</div>
+        <div class="form-field"><label for="id_image_url_6">Image link 6</label><input class="input" type="url" id="id_image_url_6" name="image_url_6" maxlength="500" value="{{ latest_project_form.image_url_6.value|default_if_none:'' }}" placeholder="https://example.com/project-6.jpg">{% if latest_project_form.image_url_6.errors %}<div class="field-error">{{ latest_project_form.image_url_6.errors }}</div>{% endif %}</div>
+        <div class="form-field"><label for="id_image_url_7">Image link 7</label><input class="input" type="url" id="id_image_url_7" name="image_url_7" maxlength="500" value="{{ latest_project_form.image_url_7.value|default_if_none:'' }}" placeholder="https://example.com/project-7.jpg">{% if latest_project_form.image_url_7.errors %}<div class="field-error">{{ latest_project_form.image_url_7.errors }}</div>{% endif %}</div>
+        <div class="form-field"><label for="id_image_url_8">Image link 8</label><input class="input" type="url" id="id_image_url_8" name="image_url_8" maxlength="500" value="{{ latest_project_form.image_url_8.value|default_if_none:'' }}" placeholder="https://example.com/project-8.jpg">{% if latest_project_form.image_url_8.errors %}<div class="field-error">{{ latest_project_form.image_url_8.errors }}</div>{% endif %}</div>
+        <div class="form-field"><label for="id_image_url_9">Image link 9</label><input class="input" type="url" id="id_image_url_9" name="image_url_9" maxlength="500" value="{{ latest_project_form.image_url_9.value|default_if_none:'' }}" placeholder="https://example.com/project-9.jpg">{% if latest_project_form.image_url_9.errors %}<div class="field-error">{{ latest_project_form.image_url_9.errors }}</div>{% endif %}</div>
+        <div class="form-field"><label for="id_image_url_10">Image link 10</label><input class="input" type="url" id="id_image_url_10" name="image_url_10" maxlength="500" value="{{ latest_project_form.image_url_10.value|default_if_none:'' }}" placeholder="https://example.com/project-10.jpg">{% if latest_project_form.image_url_10.errors %}<div class="field-error">{{ latest_project_form.image_url_10.errors }}</div>{% endif %}</div>
+      </div>
+      <div class="latest-project-form-actions">
+        <span class="muted">Leave all image links blank to use the bundled placeholder slideshow.</span>
+        <button class="btn btn-primary" type="submit">Save showcase</button>
+      </div>
+    </form>
+  </div>
+</section>
+
 <div class="stat-grid">
   <div class="stat-card">
     <div class="stat-label">Views today <span>{{ today|date:"d M" }}</span></div>

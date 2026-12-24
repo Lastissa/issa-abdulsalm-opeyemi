@@ -257,6 +257,95 @@
     });
   }
 
+  /* ---------- Latest project slideshow ---------- */
+
+  document.querySelectorAll("[data-project-slider]").forEach(function (slider) {
+    var slides = Array.prototype.slice.call(
+      slider.querySelectorAll("[data-project-slide]")
+    );
+    var dots = Array.prototype.slice.call(
+      slider.querySelectorAll("[data-project-dot]")
+    );
+    if (!slides.length) {
+      return;
+    }
+
+    var index = 0;
+    var timer = null;
+    var reducedMotion = window.matchMedia
+      ? window.matchMedia("(prefers-reduced-motion: reduce)")
+      : null;
+
+    function showSlide(nextIndex) {
+      index = (nextIndex + slides.length) % slides.length;
+      slides.forEach(function (slide, slideIndex) {
+        slide.classList.toggle("is-active", slideIndex === index);
+      });
+      dots.forEach(function (dot, dotIndex) {
+        var active = dotIndex === index;
+        dot.classList.toggle("is-active", active);
+        dot.setAttribute("aria-selected", active ? "true" : "false");
+      });
+    }
+
+    function stopTimer() {
+      if (timer !== null) {
+        window.clearTimeout(timer);
+        timer = null;
+      }
+    }
+
+    function schedule() {
+      stopTimer();
+      if (
+        slides.length < 2 ||
+        document.hidden ||
+        slider.matches(":hover") ||
+        slider.contains(document.activeElement) ||
+        (reducedMotion && reducedMotion.matches)
+      ) {
+        return;
+      }
+      timer = window.setTimeout(function () {
+        showSlide(index + 1);
+        schedule();
+      }, 5000);
+    }
+
+    dots.forEach(function (dot) {
+      dot.addEventListener("click", function () {
+        showSlide(parseInt(dot.getAttribute("data-project-dot"), 10));
+        schedule();
+      });
+    });
+    slider.addEventListener("mouseenter", stopTimer);
+    slider.addEventListener("mouseleave", schedule);
+    slider.addEventListener("focusin", stopTimer);
+    slider.addEventListener("focusout", function (event) {
+      if (!slider.contains(event.relatedTarget)) {
+        schedule();
+      }
+    });
+    slider.addEventListener("keydown", function (event) {
+      if (event.key === "ArrowLeft") {
+        showSlide(index - 1);
+        schedule();
+      } else if (event.key === "ArrowRight") {
+        showSlide(index + 1);
+        schedule();
+      }
+    });
+    document.addEventListener("visibilitychange", function () {
+      if (document.hidden) {
+        stopTimer();
+      } else {
+        schedule();
+      }
+    });
+    showSlide(0);
+    schedule();
+  });
+
   /* ---------- Homepage social carousel ---------- */
 
   var socialCarousel = document.querySelector("[data-social-carousel]");
